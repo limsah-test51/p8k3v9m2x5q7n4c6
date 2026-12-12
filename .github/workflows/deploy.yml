@@ -30,7 +30,9 @@ jobs:
       - name: Typecheck, test & build
         run: |
           npm run typecheck
+          printf 'DASHBOARD_PASSWORD=1111\n' > .dev.vars
           npm test
+          rm -f .dev.vars
           npm run build
 
       - name: Deploy to Cloudflare Workers
