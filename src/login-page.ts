@@ -1,25 +1,36 @@
 export function renderAuthPage(options: { configured: boolean; cfAccessActive: boolean }): string {
-	const heading = options.configured ? "LOG IN" : "SET PIN";
+	const modeEn = options.configured ? "LOG IN" : "SET PIN";
+	const modeJp = options.configured ? "書 斎 錠" : "鍵 の 設 定";
+	const subCopy = options.configured
+		? "4桁の暗証番号で書斎デスクを解錠します"
+		: "新しく使用する4桁の暗証番号を入力してください";
 
-	// 4-step pixel staircase corner SVGs (crispEdges)
-	const pixelCornerCyan = `data:image/svg+xml;utf8,${encodeURIComponent(
-		'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 4 4" shape-rendering="crispEdges"><path fill="#00e5ff" d="M3 0h1v4H3zM2 1h1v3H2zM1 2h1v2H1zM0 3h1v1H0z"/></svg>',
-	)}`;
+	const kanjiNums: Record<string, string> = {
+		"1": "壱",
+		"2": "弐",
+		"3": "参",
+		"4": "肆",
+		"5": "伍",
+		"6": "陸",
+		"7": "漆",
+		"8": "捌",
+		"9": "玖",
+		"0": "零",
+	};
 
-	const pixelDiamond = `<svg class="px-diamond-svg" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
-		<path class="px-border" fill="#3a668c" d="M4 0h1v1H4zM3 1h1v1H3zM5 1h1v1H5zM2 2h1v1H2zM6 2h1v1H6zM1 3h1v1H1zM7 3h1v1H7zM0 4h1v1H0zM8 4h1v1H8zM1 5h1v1H1zM7 5h1v1H7zM2 6h1v1H2zM6 6h1v1H6zM3 7h1v1H3zM5 7h1v1H5zM4 8h1v1H4z"/>
-		<path class="px-fill" fill="#091220" d="M4 1h1v7H4zM3 2h3v5H3zM2 3h5v3H2zM1 4h7v1H1z"/>
-	</svg>`;
+	const digitBtn = (d: string) => `<button class="key-btn" data-digit="${d}" type="button">
+					<span class="key-kanji">${kanjiNums[d]}</span>
+					<span class="key-num">${d}</span>
+				</button>`;
 
-	const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
-		.map(
-			(d) =>
-				`<button class="key-btn${d === "0" ? " key-zero" : ""}" data-digit="${d}" type="button">
-				<span class="key-idx">0${d}</span>
-				<span class="key-num">${d}</span>
-			</button>`,
-		)
-		.join("\n\t\t\t");
+	const keypadRows = [
+		["1", "2", "3"].map(digitBtn).join("\n\t\t\t\t"),
+		["4", "5", "6"].map(digitBtn).join("\n\t\t\t\t"),
+		["7", "8", "9"].map(digitBtn).join("\n\t\t\t\t"),
+		`<button class="key-btn key-aux" id="clear-btn" type="button" aria-label="すべて消去">消去</button>
+				${digitBtn("0")}
+				<button class="key-btn key-aux" id="back-btn" type="button" aria-label="1文字戻る">⌫</button>`,
+	].join("\n\t\t\t\t");
 
 	return `<!DOCTYPE html>
 <html lang="ja">
@@ -27,26 +38,43 @@ export function renderAuthPage(options: { configured: boolean; cfAccessActive: b
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 	<meta name="robots" content="noindex, nofollow" />
-	<title>ACCESS // VERIFY</title>
+	<title>ACCESS // VERIFY — 書斎デスク</title>
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-	<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+	<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Shippori+Mincho+B1:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
 	<style>
 		:root {
-			color-scheme: dark;
-			--bg: #060b14;
-			--panel: #0c1526;
-			--panel-hi: #122038;
-			--key-bg: #101c31;
-			--key-hover: #162846;
-			--border: #25466b;
-			--cyan: #00e5ff;
-			--cyan-dim: rgba(0, 229, 255, 0.22);
-			--amber: #ffb020;
-			--text: #e6f4ff;
-			--muted: #6487a8;
-			--danger: #ff3b6b;
+			--bg: #f3ede2;
+			--bg-vignette: #e8dfd0;
+			--sheet: #faf7f1;
+			--sheet-inner: #f5f0e6;
+			--ink: #241f1b;
+			--ink-soft: #5c534a;
+			--ink-muted: #8c8175;
+			--line: #dcd3c4;
+			--line-strong: #c5b9a6;
+			--vermilion: #c54826;
+			--vermilion-soft: rgba(197, 72, 38, 0.12);
+			--key-bg: #fcfaf5;
+			--key-hover: #f2ece0;
+			--shadow: 0 22px 50px -18px rgba(36, 31, 27, 0.16), 0 2px 6px rgba(36, 31, 27, 0.05);
+		}
+		[data-theme="sumi"] {
+			--bg: #161412;
+			--bg-vignette: #0f0e0c;
+			--sheet: #1f1c19;
+			--sheet-inner: #191614;
+			--ink: #efe9df;
+			--ink-soft: #b2a89b;
+			--ink-muted: #786f65;
+			--line: #312c27;
+			--line-strong: #453e37;
+			--vermilion: #df6440;
+			--vermilion-soft: rgba(223, 100, 64, 0.16);
+			--key-bg: #25211e;
+			--key-hover: #2f2a26;
+			--shadow: 0 26px 60px -18px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35);
 		}
 		* {
 			box-sizing: border-box;
@@ -54,329 +82,315 @@ export function renderAuthPage(options: { configured: boolean; cfAccessActive: b
 			padding: 0;
 			-webkit-tap-highlight-color: transparent;
 			user-select: none;
-			image-rendering: pixelated;
-			-webkit-font-smoothing: none;
-			font-smooth: never;
 		}
 		body {
 			min-height: 100vh;
 			display: grid;
 			place-items: center;
 			padding: 1.5rem;
-			background-color: var(--bg);
-			background-image:
-				radial-gradient(circle at 50% 25%, rgba(0, 229, 255, 0.12), transparent 52%),
-				radial-gradient(circle at 80% 85%, rgba(99, 102, 241, 0.1), transparent 45%),
-				linear-gradient(45deg, rgba(0, 229, 255, 0.045) 1px, transparent 1px),
-				linear-gradient(-45deg, rgba(0, 229, 255, 0.045) 1px, transparent 1px),
-				radial-gradient(rgba(0, 229, 255, 0.14) 1px, transparent 1px);
-			background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px, 16px 16px;
-			font-family: "DotGothic16", "Silkscreen", monospace;
-			color: var(--text);
+			background: radial-gradient(circle at 50% 25%, var(--bg) 0%, var(--bg-vignette) 100%);
+			font-family: "Zen Kaku Gothic New", sans-serif;
+			color: var(--ink);
 			position: relative;
-			overflow: hidden;
+			transition: background 0.25s ease, color 0.25s ease;
 		}
-		/* Subtle CRT scanline overlay */
-		body::before {
-			content: "";
+		.paper-grain {
 			position: fixed;
 			inset: 0;
-			background: repeating-linear-gradient(
-				0deg,
-				rgba(0, 0, 0, 0) 0px,
-				rgba(0, 0, 0, 0) 2px,
-				rgba(0, 0, 0, 0.22) 3px,
-				rgba(0, 0, 0, 0.22) 4px
-			);
 			pointer-events: none;
-			z-index: 10;
+			opacity: 0.038;
+			z-index: 1;
+			background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 		}
-		.hud-wrapper {
+		.bookplate-wrap {
 			position: relative;
-			width: 100%;
-			max-width: 406px;
 			z-index: 2;
+			width: 100%;
+			max-width: 400px;
 		}
-		.hud-telemetry-top {
+		.almanac-top {
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
-			font-family: "Silkscreen", monospace;
-			font-size: 0.62rem;
-			color: var(--muted);
-			margin-bottom: 0.9rem;
-			padding: 0 2px;
+			margin-bottom: 0.75rem;
+			padding: 0 0.25rem;
+			font-size: 0.76rem;
+			color: var(--ink-soft);
 			letter-spacing: 0.06em;
 		}
-		.led-dot {
-			display: inline-block;
-			width: 6px;
-			height: 6px;
-			background: var(--cyan);
-			box-shadow: 0 0 8px var(--cyan);
-			margin-right: 6px;
-			animation: blink 2.2s steps(2) infinite;
-		}
-		@keyframes blink {
-			0%, 80%, 100% { opacity: 1; }
-			85%, 95% { opacity: 0.25; }
-		}
-		.verify-frame {
-			position: relative;
-			background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel) 100%);
-			border: 2px solid var(--border);
-			box-shadow:
-				0 0 0 1px rgba(0, 229, 255, 0.08),
-				inset 0 1px 0 rgba(0, 229, 255, 0.18),
-				10px 10px 0 rgba(0, 0, 0, 0.65),
-				0 0 38px rgba(0, 229, 255, 0.08);
-			padding: 2.65rem 2rem 2.2rem;
-		}
-		/* Glowing HUD corner reticles */
-		.verify-frame::before {
-			content: "";
-			position: absolute;
-			inset: -2px;
-			background:
-				linear-gradient(var(--cyan), var(--cyan)) top left / 14px 2px no-repeat,
-				linear-gradient(var(--cyan), var(--cyan)) top left / 2px 14px no-repeat,
-				linear-gradient(var(--cyan), var(--cyan)) top right / 14px 2px no-repeat,
-				linear-gradient(var(--cyan), var(--cyan)) top right / 2px 14px no-repeat,
-				linear-gradient(var(--cyan), var(--cyan)) bottom left / 14px 2px no-repeat,
-				linear-gradient(var(--cyan), var(--cyan)) bottom left / 2px 14px no-repeat;
-			pointer-events: none;
-		}
-		.verify-frame::after {
-			content: "";
-			position: absolute;
-			right: 0;
-			bottom: 0;
-			width: 22px;
-			height: 22px;
-			background-image: url("${pixelCornerCyan}");
-			background-size: 100% 100%;
-			filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.55));
-			pointer-events: none;
-		}
-		.top-tag {
-			position: absolute;
-			top: -14px;
-			left: 16px;
-			background: #050a12;
-			color: var(--cyan);
-			font-family: "Silkscreen", "DotGothic16", monospace;
+		.theme-pill {
+			background: transparent;
+			border: 1px solid var(--line-strong);
+			color: var(--ink-soft);
+			font-family: inherit;
 			font-size: 0.72rem;
-			letter-spacing: 0.1em;
-			padding: 3px 11px 4px;
-			border: 2px solid var(--cyan);
-			box-shadow: 0 0 12px rgba(0, 229, 255, 0.35), 4px 4px 0 rgba(0, 0, 0, 0.6);
+			padding: 0.2rem 0.6rem;
+			border-radius: 999px;
+			cursor: pointer;
+			transition: background 0.18s, color 0.18s;
 		}
-		.frame-slashes {
-			position: absolute;
-			top: 10px;
-			right: 14px;
-			font-family: "Silkscreen", monospace;
-			font-size: 0.65rem;
-			color: #2f547a;
-			letter-spacing: 0.08em;
+		.theme-pill:hover {
+			background: var(--key-hover);
+			color: var(--ink);
 		}
-		h1 {
-			text-align: center;
-			font-family: "Silkscreen", "DotGothic16", monospace;
-			font-size: 1.9rem;
-			font-weight: 400;
-			letter-spacing: 0.2em;
-			padding-left: 0.2em;
-			color: #ffffff;
-			text-shadow:
-				0 0 16px rgba(0, 229, 255, 0.45),
-				-2px 0 0 rgba(0, 229, 255, 0.55),
-				2px 0 0 rgba(255, 59, 107, 0.35);
-			margin-bottom: 1.35rem;
+		.bookplate {
+			background: var(--sheet);
+			border: 1px solid var(--line-strong);
+			border-radius: 14px;
+			padding: 0.55rem;
+			box-shadow: var(--shadow);
 		}
-		.diamonds {
+		.bookplate-inner {
+			border: 1px solid var(--line);
+			border-radius: 10px;
+			padding: 2rem 1.75rem 1.65rem;
+			position: relative;
+		}
+		.seal-row {
 			display: flex;
 			justify-content: center;
 			align-items: center;
-			gap: 1.25rem;
-			margin-bottom: 1.7rem;
+			gap: 0.6rem;
+			margin-bottom: 0.8rem;
+		}
+		.hanko-mark {
+			display: inline-grid;
+			place-items: center;
+			width: 28px;
+			height: 28px;
+			border: 1.5px solid var(--vermilion);
+			border-radius: 5px;
+			color: var(--vermilion);
+			font-family: "Shippori Mincho B1", serif;
+			font-size: 0.92rem;
+			font-weight: 700;
+			line-height: 1;
+			transform: rotate(-3deg);
+		}
+		.mode-en {
+			font-family: "JetBrains Mono", monospace;
+			font-size: 0.72rem;
+			letter-spacing: 0.22em;
+			color: var(--ink-muted);
+		}
+		h1 {
+			text-align: center;
+			font-family: "Shippori Mincho B1", serif;
+			font-size: 1.75rem;
+			font-weight: 600;
+			letter-spacing: 0.18em;
+			padding-left: 0.18em;
+			color: var(--ink);
+			margin-bottom: 0.35rem;
+		}
+		.sub-copy {
+			text-align: center;
+			font-size: 0.78rem;
+			color: var(--ink-soft);
+			margin-bottom: 1.35rem;
+		}
+		.seals-track {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			gap: 1.15rem;
+			padding: 0.75rem 0;
+			margin-bottom: 1.15rem;
+			background: var(--sheet-inner);
+			border-top: 1px solid var(--line);
+			border-bottom: 1px solid var(--line);
+			border-radius: 8px;
 			cursor: pointer;
-			min-height: 28px;
-			padding: 0.35rem 0;
-			border-top: 1px dashed rgba(0, 229, 255, 0.16);
-			border-bottom: 1px dashed rgba(0, 229, 255, 0.16);
-			background: rgba(5, 10, 18, 0.45);
 		}
-		.px-diamond-svg {
-			width: 19px;
-			height: 19px;
-			transition: transform 0.08s steps(2), filter 0.12s;
+		.seal-slot {
+			width: 16px;
+			height: 16px;
+			border-radius: 50%;
+			border: 1.5px solid var(--line-strong);
+			background: transparent;
+			transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s, border-color 0.16s;
 		}
-		.px-diamond.filled .px-fill {
-			fill: var(--cyan);
+		.seal-slot.filled {
+			background: var(--vermilion);
+			border-color: var(--vermilion);
+			transform: scale(1.18);
+			box-shadow: 0 0 0 4px var(--vermilion-soft);
 		}
-		.px-diamond.filled .px-border {
-			fill: #ffffff;
+		.seal-slot.error {
+			background: #b91c1c;
+			border-color: #b91c1c;
 		}
-		.px-diamond.filled .px-diamond-svg {
-			transform: scale(1.16);
-			filter: drop-shadow(0 0 8px var(--cyan));
-		}
-		.px-diamond.error .px-fill,
-		.px-diamond.error .px-border {
-			fill: var(--danger);
-		}
-		.px-diamond.error .px-diamond-svg {
-			filter: drop-shadow(0 0 8px var(--danger));
-		}
-		@keyframes px-shake {
+		@keyframes head-shake {
 			0%, 100% { transform: translateX(0); }
-			25% { transform: translateX(-7px); }
-			50% { transform: translateX(7px); }
+			25% { transform: translateX(-6px); }
+			50% { transform: translateX(6px); }
 			75% { transform: translateX(-4px); }
 		}
-		.diamonds.shake {
-			animation: px-shake 0.28s steps(2);
+		.seals-track.shake {
+			animation: head-shake 0.28s ease;
 		}
 		.status-msg {
 			text-align: center;
-			font-family: "DotGothic16", monospace;
-			font-size: 0.8rem;
-			color: var(--danger);
-			text-shadow: 0 0 8px rgba(255, 59, 107, 0.45);
+			font-size: 0.78rem;
+			color: var(--vermilion);
 			min-height: 1.2rem;
-			margin-top: -0.95rem;
-			margin-bottom: 0.85rem;
+			margin-top: -0.55rem;
+			margin-bottom: 0.75rem;
 		}
 		.keypad {
 			display: grid;
 			grid-template-columns: repeat(3, 1fr);
-			gap: 0.75rem;
+			gap: 0.6rem;
 		}
 		.key-btn {
 			position: relative;
-			height: 56px;
-			background: linear-gradient(180deg, #13223b 0%, var(--key-bg) 100%);
-			border: 2px solid #284b73;
-			box-shadow:
-				inset 0 1px 0 rgba(0, 229, 255, 0.14),
-				4px 4px 0 rgba(0, 0, 0, 0.6);
-			font-family: "DotGothic16", "Silkscreen", monospace;
-			color: var(--text);
+			height: 54px;
+			background: var(--key-bg);
+			border: 1px solid var(--line);
+			border-radius: 9px;
+			color: var(--ink);
 			cursor: pointer;
-			display: grid;
-			place-items: center;
-			transition: border-color 0.1s, background 0.1s;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			transition: background 0.12s ease, transform 0.08s ease, border-color 0.12s ease;
 		}
-		.key-idx {
-			position: absolute;
-			top: 4px;
-			left: 6px;
-			font-family: "Silkscreen", monospace;
-			font-size: 0.52rem;
-			color: #365f87;
-			pointer-events: none;
+		.key-kanji {
+			font-family: "Shippori Mincho B1", serif;
+			font-size: 0.6rem;
+			color: var(--ink-muted);
+			line-height: 1;
+			margin-bottom: 2px;
 		}
 		.key-num {
-			font-size: 1.48rem;
-			text-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+			font-family: "JetBrains Mono", monospace;
+			font-size: 1.18rem;
+			font-weight: 500;
+			line-height: 1.1;
 		}
-		.key-btn::after {
-			content: "";
-			position: absolute;
-			right: 0;
-			bottom: 0;
-			width: 15px;
-			height: 15px;
-			background-image: url("${pixelCornerCyan}");
-			background-size: 100% 100%;
-			opacity: 0.88;
-			pointer-events: none;
+		.key-aux {
+			font-size: 0.78rem;
+			color: var(--ink-soft);
+			background: transparent;
 		}
 		.key-btn:hover {
 			background: var(--key-hover);
-			border-color: var(--cyan);
-			box-shadow:
-				0 0 14px rgba(0, 229, 255, 0.22),
-				4px 4px 0 rgba(0, 0, 0, 0.6);
+			border-color: var(--line-strong);
 		}
 		.key-btn:active,
 		.key-btn.pressed {
-			transform: translate(2px, 2px);
-			box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
-			background: rgba(0, 229, 255, 0.2);
-			border-color: var(--cyan);
+			transform: translateY(1.5px);
+			background: var(--vermilion-soft);
+			border-color: var(--vermilion);
 		}
-		.key-zero {
-			grid-column: 2;
-		}
-		.hint-bar {
+		.colophon {
 			margin-top: 1.35rem;
+			padding-top: 0.75rem;
+			border-top: 1px solid var(--line);
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
-			font-size: 0.72rem;
-			color: var(--muted);
-			padding-top: 0.7rem;
-			border-top: 1px solid rgba(37, 70, 107, 0.55);
+			font-size: 0.7rem;
+			color: var(--ink-muted);
 		}
-		.hint-tag {
-			font-family: "Silkscreen", monospace;
-			font-size: 0.6rem;
-			color: var(--amber);
+		.colophon-mono {
+			font-family: "JetBrains Mono", monospace;
+			font-size: 0.64rem;
+			letter-spacing: 0.08em;
 		}
 	</style>
 </head>
 <body>
-	<div class="hud-wrapper">
-		<div class="hud-telemetry-top">
-			<span><span class="led-dot"></span>SYS.AUTH // EDGE</span>
-			<span>SEC.LV // 04</span>
+	<div class="paper-grain" aria-hidden="true"></div>
+	<div class="bookplate-wrap">
+		<div class="almanac-top">
+			<span id="lock-almanac">暦を読み込み中...</span>
+			<button id="theme-toggle" class="theme-pill" type="button">夜の墨</button>
 		</div>
 
-		<main class="verify-frame" aria-label="PIN認証">
-			<div class="top-tag">ACCESS // VERIFY${options.cfAccessActive ? " + ZT" : ""}</div>
-			<span class="frame-slashes" aria-hidden="true">////</span>
-			<h1>${heading}</h1>
+		<main class="bookplate" aria-label="PIN認証">
+			<div class="bookplate-inner">
+				<div class="seal-row">
+					<span class="hanko-mark" aria-hidden="true">印</span>
+					<span class="mode-en">${modeEn}${options.cfAccessActive ? " · ZT" : ""}</span>
+				</div>
+				<h1>${modeJp}</h1>
+				<p class="sub-copy">${subCopy}</p>
 
-			<div id="diamonds" class="diamonds" title="タップで1文字消去">
-				<span class="px-diamond">${pixelDiamond}</span>
-				<span class="px-diamond">${pixelDiamond}</span>
-				<span class="px-diamond">${pixelDiamond}</span>
-				<span class="px-diamond">${pixelDiamond}</span>
-			</div>
+				<div id="seals" class="seals-track" title="タップで1文字消去">
+					<span class="seal-slot"></span>
+					<span class="seal-slot"></span>
+					<span class="seal-slot"></span>
+					<span class="seal-slot"></span>
+				</div>
 
-			<div id="status-msg" class="status-msg" role="alert"></div>
+				<div id="status-msg" class="status-msg" role="alert"></div>
 
-			<div class="keypad">
-				${keys}
-			</div>
+				<div class="keypad">
+					${keypadRows}
+				</div>
 
-			<div class="hint-bar">
-				<span>4桁PINを入力 [◇タップ/BS: 消去]</span>
-				<span class="hint-tag">ENCRYPTED</span>
+				<div class="colophon">
+					<span>キーボード入力対応</span>
+					<span class="colophon-mono">ATELIER · EDGE</span>
+				</div>
 			</div>
 		</main>
 	</div>
 
 	<script>
 		const configured = ${options.configured ? "true" : "false"};
-		const diamondsWrap = document.getElementById("diamonds");
-		const diamonds = Array.from(diamondsWrap.querySelectorAll(".px-diamond"));
+		const sealsWrap = document.getElementById("seals");
+		const slots = Array.from(sealsWrap.querySelectorAll(".seal-slot"));
 		const statusMsg = document.getElementById("status-msg");
+		const themeBtn = document.getElementById("theme-toggle");
+
+		function applyTheme(t) {
+			document.documentElement.dataset.theme = t;
+			localStorage.setItem("atelier_theme", t);
+			themeBtn.textContent = t === "sumi" ? "昼の和紙" : "夜の墨";
+		}
+		applyTheme(localStorage.getItem("atelier_theme") === "sumi" ? "sumi" : "washi");
+		themeBtn.addEventListener("click", () => {
+			applyTheme(document.documentElement.dataset.theme === "sumi" ? "washi" : "sumi");
+		});
+
+		const SEKKI = [
+			[1, 5, "小寒"], [1, 20, "大寒"], [2, 4, "立春"], [2, 19, "雨水"],
+			[3, 5, "啓蟄"], [3, 20, "春分"], [4, 4, "清明"], [4, 20, "穀雨"],
+			[5, 5, "立夏"], [5, 21, "小満"], [6, 5, "芒種"], [6, 21, "夏至"],
+			[7, 7, "小暑"], [7, 22, "大暑"], [8, 7, "立秋"], [8, 23, "処暑"],
+			[9, 7, "白露"], [9, 23, "秋分"], [10, 8, "寒露"], [10, 23, "霜降"],
+			[11, 7, "立冬"], [11, 22, "小雪"], [12, 7, "大雪"], [12, 21, "冬至"]
+		];
+		function getSekki(d) {
+			const m = d.getMonth() + 1;
+			const day = d.getDate();
+			let cur = "冬至";
+			for (const [sm, sd, name] of SEKKI) {
+				if (m > sm || (m === sm && day >= sd)) cur = name;
+			}
+			return cur;
+		}
+		const now = new Date();
+		const wdays = ["日", "月", "火", "水", "木", "金", "土"];
+		document.getElementById("lock-almanac").textContent =
+			(now.getMonth() + 1) + "月" + now.getDate() + "日（" + wdays[now.getDay()] + "） · 二十四節気「" + getSekki(now) + "」";
+
 		let pin = "";
 		let busy = false;
 		let audioCtx = null;
 
-		function playKeyBlip(freq = 880, dur = 0.035) {
+		function playChime(freq = 520, dur = 0.07) {
 			try {
 				if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 				if (audioCtx.state === "suspended") audioCtx.resume();
 				const osc = audioCtx.createOscillator();
 				const gain = audioCtx.createGain();
-				osc.type = "square";
+				osc.type = "sine";
 				osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-				gain.gain.setValueAtTime(0.022, audioCtx.currentTime);
+				gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
 				gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
 				osc.connect(gain);
 				gain.connect(audioCtx.destination);
@@ -386,9 +400,9 @@ export function renderAuthPage(options: { configured: boolean; cfAccessActive: b
 		}
 
 		function renderPin(isError = false) {
-			diamonds.forEach((d, idx) => {
-				d.classList.toggle("filled", idx < pin.length && !isError);
-				d.classList.toggle("error", isError);
+			slots.forEach((s, idx) => {
+				s.classList.toggle("filled", idx < pin.length && !isError);
+				s.classList.toggle("error", isError);
 			});
 		}
 
@@ -404,12 +418,12 @@ export function renderAuthPage(options: { configured: boolean; cfAccessActive: b
 				});
 				const data = await res.json().catch(() => ({}));
 				if (!res.ok || !data.ok) {
-					playKeyBlip(220, 0.14);
+					playChime(210, 0.16);
 					renderPin(true);
-					diamondsWrap.classList.remove("shake");
-					void diamondsWrap.offsetWidth;
-					diamondsWrap.classList.add("shake");
-					statusMsg.textContent = data.error || "ACCESS DENIED";
+					sealsWrap.classList.remove("shake");
+					void sealsWrap.offsetWidth;
+					sealsWrap.classList.add("shake");
+					statusMsg.textContent = data.error || "暗証番号が一致しません";
 					setTimeout(() => {
 						pin = "";
 						renderPin(false);
@@ -417,7 +431,7 @@ export function renderAuthPage(options: { configured: boolean; cfAccessActive: b
 					}, 440);
 					return;
 				}
-				playKeyBlip(1320, 0.08);
+				playChime(784, 0.11);
 				window.location.replace("/");
 			} catch {
 				statusMsg.textContent = "通信エラーが発生しました";
@@ -429,7 +443,8 @@ export function renderAuthPage(options: { configured: boolean; cfAccessActive: b
 
 		function pushDigit(d) {
 			if (busy || pin.length >= 4) return;
-			playKeyBlip(740 + Number(d) * 35, 0.03);
+			const pentatonic = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+			playChime(pentatonic[Number(d) % pentatonic.length], 0.065);
 			statusMsg.textContent = "";
 			pin += d;
 			renderPin(false);
@@ -440,17 +455,24 @@ export function renderAuthPage(options: { configured: boolean; cfAccessActive: b
 
 		function popDigit() {
 			if (busy || pin.length === 0) return;
-			playKeyBlip(440, 0.03);
+			playChime(392, 0.05);
 			pin = pin.slice(0, -1);
 			statusMsg.textContent = "";
 			renderPin(false);
 		}
 
-		document.querySelectorAll(".key-btn").forEach((btn) => {
+		document.querySelectorAll(".key-btn[data-digit]").forEach((btn) => {
 			btn.addEventListener("click", () => pushDigit(btn.dataset.digit));
 		});
-
-		diamondsWrap.addEventListener("click", popDigit);
+		document.getElementById("back-btn").addEventListener("click", popDigit);
+		document.getElementById("clear-btn").addEventListener("click", () => {
+			if (!busy) {
+				pin = "";
+				statusMsg.textContent = "";
+				renderPin(false);
+			}
+		});
+		sealsWrap.addEventListener("click", popDigit);
 
 		document.addEventListener("keydown", (e) => {
 			if (e.key >= "0" && e.key <= "9") {

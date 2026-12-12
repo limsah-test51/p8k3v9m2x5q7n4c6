@@ -40,12 +40,27 @@ export interface QuickLink {
 	icon: string;
 }
 
+export interface HabitItem {
+	id: number;
+	title: string;
+	stamp: string;
+	completedDates: string[];
+}
+
+export interface DailyLogItem {
+	date: string;
+	mood: string;
+	line: string;
+	updatedAt: string;
+}
+
 export interface UserSettings {
 	displayName: string;
 	portalSubtitle: string;
 	cityName: string;
 	latitude: number;
 	longitude: number;
+	theme: "washi" | "sumi";
 }
 
 export interface BootstrapData {
@@ -54,6 +69,8 @@ export interface BootstrapData {
 	notes: NoteItem[];
 	feeds: FeedSource[];
 	quickLinks: QuickLink[];
+	habits: HabitItem[];
+	dailyLogs: DailyLogItem[];
 }
 
 export interface AuthStatusResult {
@@ -125,10 +142,29 @@ export class DashboardStore extends DurableObject<Cloudflare.Env> {
 				url TEXT NOT NULL,
 				icon TEXT NOT NULL DEFAULT '🔗'
 			);
+
+			CREATE TABLE IF NOT EXISTS habits (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				title TEXT NOT NULL,
+				stamp TEXT NOT NULL DEFAULT '印',
+				created_at TEXT NOT NULL
+			);
+
+			CREATE TABLE IF NOT EXISTS habit_logs (
+				habit_id INTEGER NOT NULL,
+				done_date TEXT NOT NULL,
+				PRIMARY KEY (habit_id, done_date)
+			);
+
+			CREATE TABLE IF NOT EXISTS daily_logs (
+				log_date TEXT PRIMARY KEY,
+				mood TEXT NOT NULL DEFAULT '凪',
+				line TEXT NOT NULL DEFAULT '',
+				updated_at TEXT NOT NULL
+			);
 		`);
 
 		if (!this.getMeta("session_secret") || !this.getMeta("session_rotated_dark_v4")) {
-			// Show the new dark-mode pixel PIN screen immediately after upgrade
 			this.setMeta("session_secret", generateRandomHex(32));
 			this.setMeta("session_rotated_dark_v4", "1");
 		}
@@ -147,16 +183,20 @@ export class DashboardStore extends DurableObject<Cloudflare.Env> {
 			this.setMeta("city_name", this.env.DEFAULT_CITY_NAME || "東京都");
 			this.setMeta("city_lat", this.env.DEFAULT_CITY_LAT || "35.6895");
 			this.setMeta("city_lon", this.env.DEFAULT_CITY_LON || "139.6917");
+			this.setMeta("theme", "washi");
 
 			const now = new Date().toISOString();
 
 			sql.exec(
 				`INSERT INTO notes (title, content, pinned, updated_at) VALUES (?, ?, ?, ?)`,
-				"ポータルの使い方メモ",
+				"書斎デスクの案内帖",
 				[
-					"・上部の「天気」「予定」バーをタップすると詳細が展開されます。",
-					"・各 APP カードからクラウドメモ・カレンダー予定管理・RSSニュース・リンク集・関数電卓・設定を開けます。",
-					"・メモと予定は Cloudflare エッジ上に自動保存され、スマホとPCで同期されます。",
+					"# 書斎デスクへようこそ",
+					"",
+					"- **暦と天象**: 二十四節気・月齢・現在地の気象と気温推移をひと目で確認できます。",
+					"- **集中と環境音**: ポモドーロ時計に加え、Web Audio による「雨音・焚き火・深夜の書斎」の環境音を合成再生できます。",
+					"- **日課朱印**: 毎日の習慣を達成したら日付マスを押して朱印（判子）を刻みましょう。",
+					"- **原稿メモ**: 400字詰め原稿用紙換算と Markdown プレビューに対応し、エッジ上に自動同期されます。",
 				].join("\n"),
 				1,
 				now,
@@ -178,17 +218,35 @@ export class DashboardStore extends DurableObject<Cloudflare.Env> {
 			}
 
 			const defaultLinks: Array<[string, string, string]> = [
-				["Google", "https://www.google.com/", "🔍"],
-				["YouTube", "https://www.youtube.com/", "▶️"],
-				["GitHub", "https://github.com/", "🐙"],
-				["X (Twitter)", "https://x.com/", "𝕏"],
-				["Cloudflare", "https://dash.cloudflare.com/", "☁️"],
+				["Google", "https://www.google.com/", "索"],
+				["YouTube", "https://www.youtube.com/", "映"],
+				["GitHub", "https://github.com/", "庫"],
+				["X (Twitter)", "https://x.com/", "信"],
+				["Cloudflare", "https://dash.cloudflare.com/", "雲"],
 			];
 			for (const [title, url, icon] of defaultLinks) {
 				sql.exec(`INSERT INTO quick_links (title, url, icon) VALUES (?, ?, ?)`, title, url, icon);
 			}
 
 			this.setMeta("seeded_v1", "1");
+		}
+
+		if (!this.getMeta("seeded_habits_v1")) {
+			const now = new Date().toISOString();
+			const defaultHabits: Array<[string, string]> = [
+				["読書・インプット", "読"],
+				["深い集中ワーク", "創"],
+				["散歩・ストレッチ", "歩"],
+			];
+			for (const [title, stamp] of defaultHabits) {
+				sql.exec(
+					`INSERT INTO habits (title, stamp, created_at) VALUES (?, ?, ?)`,
+					title,
+					stamp,
+					now,
+				);
+			}
+			this.setMeta("seeded_habits_v1", "1");
 		}
 	}
 
@@ -340,6 +398,8 @@ export class DashboardStore extends DurableObject<Cloudflare.Env> {
 
 		const rawSubtitle = this.getMeta("portal_subtitle");
 		const portalSubtitle = rawSubtitle || "PERSONAL // PORTAL";
+		const rawTheme = this.getMeta("theme");
+		const theme: "washi" | "sumi" = rawTheme === "sumi" ? "sumi" : "washi";
 
 		const settings: UserSettings = {
 			displayName,
@@ -347,6 +407,7 @@ export class DashboardStore extends DurableObject<Cloudflare.Env> {
 			cityName: this.getMeta("city_name") ?? "東京都",
 			latitude: Number.parseFloat(this.getMeta("city_lat") ?? "35.6895"),
 			longitude: Number.parseFloat(this.getMeta("city_lon") ?? "139.6917"),
+			theme,
 		};
 
 		const todoRows = this.ctx.storage.sql
@@ -413,7 +474,45 @@ export class DashboardStore extends DurableObject<Cloudflare.Env> {
 			)
 			.toArray();
 
-		return { settings, todos, notes, feeds, quickLinks };
+		const habitRows = this.ctx.storage.sql
+			.exec<{ id: number; title: string; stamp: string }>(
+				"SELECT id, title, stamp FROM habits ORDER BY id ASC",
+			)
+			.toArray();
+
+		const habitLogRows = this.ctx.storage.sql
+			.exec<{ habit_id: number; done_date: string }>(
+				"SELECT habit_id, done_date FROM habit_logs ORDER BY done_date DESC LIMIT 1000",
+			)
+			.toArray();
+
+		const logsByHabit = new Map<number, string[]>();
+		for (const lr of habitLogRows) {
+			const arr = logsByHabit.get(lr.habit_id) ?? [];
+			arr.push(lr.done_date);
+			logsByHabit.set(lr.habit_id, arr);
+		}
+
+		const habits: HabitItem[] = habitRows.map((h) => ({
+			id: h.id,
+			title: h.title,
+			stamp: h.stamp,
+			completedDates: logsByHabit.get(h.id) ?? [],
+		}));
+
+		const dailyLogs: DailyLogItem[] = this.ctx.storage.sql
+			.exec<{ log_date: string; mood: string; line: string; updated_at: string }>(
+				"SELECT log_date, mood, line, updated_at FROM daily_logs ORDER BY log_date DESC LIMIT 30",
+			)
+			.toArray()
+			.map((r) => ({
+				date: r.log_date,
+				mood: r.mood,
+				line: r.line,
+				updatedAt: r.updated_at,
+			}));
+
+		return { settings, todos, notes, feeds, quickLinks, habits, dailyLogs };
 	}
 
 	async addTodo(input: {
@@ -608,12 +707,99 @@ export class DashboardStore extends DurableObject<Cloudflare.Env> {
 		this.ctx.storage.sql.exec("DELETE FROM quick_links WHERE id = ?", id);
 	}
 
+	async addHabit(input: { title: string; stamp?: string }): Promise<HabitItem> {
+		const title = input.title.trim().slice(0, 40);
+		if (!title) throw new Error("日課名を入力してください。");
+		const stamp = Array.from(input.stamp?.trim() || Array.from(title)[0] || "印")
+			.slice(0, 2)
+			.join("");
+		const createdAt = new Date().toISOString();
+
+		const row = this.ctx.storage.sql
+			.exec<{ id: number }>(
+				`INSERT INTO habits (title, stamp, created_at) VALUES (?, ?, ?) RETURNING id`,
+				title,
+				stamp,
+				createdAt,
+			)
+			.one();
+
+		return { id: row.id, title, stamp, completedDates: [] };
+	}
+
+	async toggleHabitDate(habitId: number, dateStr: string): Promise<{ completed: boolean }> {
+		const cleanDate = dateStr.trim();
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
+			throw new Error("無効な日付形式です。");
+		}
+		const existing = this.ctx.storage.sql
+			.exec<{ done_date: string }>(
+				"SELECT done_date FROM habit_logs WHERE habit_id = ? AND done_date = ?",
+				habitId,
+				cleanDate,
+			)
+			.toArray();
+
+		if (existing.length > 0) {
+			this.ctx.storage.sql.exec(
+				"DELETE FROM habit_logs WHERE habit_id = ? AND done_date = ?",
+				habitId,
+				cleanDate,
+			);
+			return { completed: false };
+		}
+
+		this.ctx.storage.sql.exec(
+			"INSERT INTO habit_logs (habit_id, done_date) VALUES (?, ?)",
+			habitId,
+			cleanDate,
+		);
+		return { completed: true };
+	}
+
+	async deleteHabit(habitId: number): Promise<void> {
+		this.ctx.storage.sql.exec("DELETE FROM habit_logs WHERE habit_id = ?", habitId);
+		this.ctx.storage.sql.exec("DELETE FROM habits WHERE id = ?", habitId);
+	}
+
+	async upsertDailyLog(input: {
+		date: string;
+		mood?: string;
+		line?: string;
+	}): Promise<DailyLogItem> {
+		const date = input.date.trim();
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+			throw new Error("無効な日付形式です。");
+		}
+		const mood = Array.from(input.mood?.trim() || "凪")
+			.slice(0, 2)
+			.join("");
+		const line = (input.line ?? "").trim().slice(0, 240);
+		const updatedAt = new Date().toISOString();
+
+		this.ctx.storage.sql.exec(
+			`INSERT INTO daily_logs (log_date, mood, line, updated_at)
+			 VALUES (?, ?, ?, ?)
+			 ON CONFLICT(log_date) DO UPDATE SET
+			   mood = excluded.mood,
+			   line = excluded.line,
+			   updated_at = excluded.updated_at`,
+			date,
+			mood,
+			line,
+			updatedAt,
+		);
+
+		return { date, mood, line, updatedAt };
+	}
+
 	async updateSettings(patch: {
 		displayName?: string;
 		portalSubtitle?: string;
 		cityName?: string;
 		latitude?: number;
 		longitude?: number;
+		theme?: "washi" | "sumi";
 	}): Promise<UserSettings> {
 		if (patch.displayName !== undefined) {
 			const clean = patch.displayName.trim().slice(0, 40) || "マイポータル";
@@ -623,6 +809,9 @@ export class DashboardStore extends DurableObject<Cloudflare.Env> {
 			const cleanSub =
 				patch.portalSubtitle.trim().slice(0, 60).toUpperCase() || "PERSONAL // PORTAL";
 			this.setMeta("portal_subtitle", cleanSub);
+		}
+		if (patch.theme === "washi" || patch.theme === "sumi") {
+			this.setMeta("theme", patch.theme);
 		}
 		if (
 			patch.cityName !== undefined &&
@@ -636,12 +825,14 @@ export class DashboardStore extends DurableObject<Cloudflare.Env> {
 			this.setMeta("city_lon", String(patch.longitude));
 		}
 
+		const rawTheme = this.getMeta("theme");
 		return {
 			displayName: this.getMeta("display_name") ?? "マイポータル",
 			portalSubtitle: this.getMeta("portal_subtitle") ?? "PERSONAL // PORTAL",
 			cityName: this.getMeta("city_name") ?? "東京都",
 			latitude: Number.parseFloat(this.getMeta("city_lat") ?? "35.6895"),
 			longitude: Number.parseFloat(this.getMeta("city_lon") ?? "139.6917"),
+			theme: rawTheme === "sumi" ? "sumi" : "washi",
 		};
 	}
 }

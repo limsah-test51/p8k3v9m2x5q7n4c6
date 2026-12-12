@@ -1,612 +1,850 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-theme="washi">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="robots" content="noindex, nofollow" />
-		<title>マイポータル // PORTAL</title>
+		<meta
+			name="description"
+			content="暦・気象・日課朱印・一行日乗・環境音と原稿執筆を備えたパーソナル書斎デスク"
+		/>
+		<title>マイポータル — 書斎デスク</title>
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Silkscreen:wght@400;700&display=swap"
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Shippori+Mincho+B1:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
 			rel="stylesheet"
 		/>
 		<link rel="stylesheet" href="/styles.css" />
 	</head>
 	<body>
-		<div class="portal-container">
-			<!-- Top HUD Telemetry Strip -->
-			<div class="hud-statusbar">
-				<div class="hud-status-left">
-					<span class="status-led" aria-hidden="true"></span>
-					<span>ONLINE // EDGE.SYNC</span>
-				</div>
-				<div class="hud-status-right">
-					<span class="hud-node-tag">SEC:OK</span>
-					<button id="quick-lock-btn" class="px-lock-btn" type="button" title="ロック画面に戻る">
-						[LOCK]
-					</button>
-				</div>
-			</div>
+		<div class="paper-grain" aria-hidden="true"></div>
 
-			<!-- Pixel Cyber Header -->
-			<header class="portal-header">
-				<div class="portal-subtitle-row">
-					<span class="px-star" aria-hidden="true">✦</span>
-					<span id="portal-subtitle">PERSONAL // PORTAL</span>
-					<span class="px-star" aria-hidden="true">✦</span>
+		<div class="atelier-shell">
+			<!-- Editorial Masthead -->
+			<header class="masthead">
+				<div class="masthead-brand">
+					<div id="brand-seal" class="brand-hanko" aria-hidden="true">書</div>
+					<div>
+						<div id="portal-subtitle" class="brand-subtitle">PERSONAL // PORTAL</div>
+						<h1 id="portal-title" class="brand-title">マイポータル</h1>
+					</div>
 				</div>
-				<h1 id="portal-title" class="portal-title">マ イ ポ ー タ ル</h1>
-				<div class="portal-divider" aria-hidden="true">
-					<span class="divider-gem"></span>
+
+				<div class="masthead-actions">
+					<button
+						id="theme-toggle-btn"
+						class="ink-btn"
+						type="button"
+						title="和紙（昼）と墨（夜）を切り替え"
+					>
+						<span id="theme-toggle-label">夜の墨</span>
+					</button>
+					<button id="open-settings-btn" class="ink-btn" type="button">書斎設定</button>
+					<button id="quick-lock-btn" class="ink-btn" type="button" title="ロック画面に戻る">
+						施錠
+					</button>
 				</div>
 			</header>
 
-			<!-- 1. Clock & 60s Pixel Gauge Strip -->
-			<section class="tactical-box clock-box" aria-label="現在時刻">
-				<span class="slash-notch" aria-hidden="true">////</span>
-				<div class="clock-inner">
-					<div class="date-part">
-						<span class="cyan-diamond" aria-hidden="true"></span>
-						<span id="clock-date">----年--月--日 (-)</span>
+			<!-- Almanac Hero Strip: Horological Clock, Sekki, Moon Phase & Weather Curve -->
+			<section class="almanac-strip" aria-label="暦と気象">
+				<!-- Left: Horological Watch, Sekki & Lunar Age -->
+				<div class="sheet-card">
+					<div class="card-kicker">
+						<span class="kicker-title">暦象と時刻</span>
+						<span id="wareki-label" class="kicker-en">ALMANAC</span>
 					</div>
-					<div id="clock-time" class="time-part">--:--:--</div>
-				</div>
-				<div id="sec-gauge" class="sec-gauge" aria-hidden="true"></div>
-				<span class="bottom-center-bar" aria-hidden="true"></span>
-			</section>
+					<div class="horology-body">
+						<div class="watch-cluster">
+							<svg class="analog-watch" viewBox="0 0 80 80" aria-hidden="true">
+								<circle
+									cx="40"
+									cy="40"
+									r="37"
+									fill="none"
+									stroke="var(--line-strong)"
+									stroke-width="1.4"
+								/>
+								<g stroke="var(--ink-muted)" stroke-width="1.2" stroke-linecap="round">
+									<line x1="40" y1="6" x2="40" y2="11" />
+									<line x1="74" y1="40" x2="69" y2="40" />
+									<line x1="40" y1="74" x2="40" y2="69" />
+									<line x1="6" y1="40" x2="11" y2="40" />
+								</g>
+								<line
+									id="watch-hour"
+									x1="40"
+									y1="40"
+									x2="40"
+									y2="21"
+									stroke="var(--ink)"
+									stroke-width="2.3"
+									stroke-linecap="round"
+								/>
+								<line
+									id="watch-min"
+									x1="40"
+									y1="40"
+									x2="40"
+									y2="13"
+									stroke="var(--ink)"
+									stroke-width="1.6"
+									stroke-linecap="round"
+								/>
+								<line
+									id="watch-sec"
+									x1="40"
+									y1="45"
+									x2="40"
+									y2="11"
+									stroke="var(--vermilion)"
+									stroke-width="1.1"
+									stroke-linecap="round"
+								/>
+								<circle cx="40" cy="40" r="2.4" fill="var(--vermilion)" />
+							</svg>
+							<div>
+								<div id="clock-date" class="clock-date-jp">----年--月--日（-）</div>
+								<div id="clock-time" class="clock-digits">--:--:--</div>
+								<div class="sekki-line">
+									<span id="sekki-name" class="sekki-seal">二十四節気</span>
+									<span id="sekki-desc">季節の移ろい</span>
+								</div>
+							</div>
+						</div>
 
-			<!-- 2. Weather HUD Accordion Box -->
-			<section class="tactical-box status-box" aria-label="天気情報">
-				<span class="top-split-bar" aria-hidden="true"></span>
-				<div class="status-main-row">
-					<div class="status-left">
+						<div class="lunar-box" title="朔望月（29.53日周期）から算出した現在の月相と月齢">
+							<div id="moon-svg-wrap" class="moon-svg-wrap" aria-hidden="true"></div>
+							<div>
+								<div id="moon-phase-name" class="moon-phase-name">月相</div>
+								<div id="moon-age-num" class="moon-age-num">月齢 --.-</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Right: Atmospheric Weather & 7-Day Temperature Curve -->
+				<div class="sheet-card">
+					<div class="card-kicker">
+						<span class="kicker-title">天象・気象観測</span>
 						<button
-							id="open-city-picker-btn"
-							class="dark-tag clickable-tag"
+							id="toggle-city-drawer-btn"
+							class="weather-city-btn"
 							type="button"
-							title="地域を変更"
+							title="観測地域を変更"
 						>
 							<span id="weather-city">東京都</span>
+							<span>▾</span>
 						</button>
-						<span class="cyan-diamond" aria-hidden="true"></span>
-						<span id="weather-icon-wrap" class="weather-svg-wrap" aria-hidden="true"></span>
-						<span id="weather-label" class="status-primary-text">取得中...</span>
 					</div>
-					<div class="weather-numbers">
-						<span id="weather-temp" class="num-lg">--.-°</span>
-						<span class="unit-sm">C</span>
-						<span id="weather-hum" class="num-lg hum-gap">--</span>
-						<span class="unit-sm">%</span>
+
+					<div class="weather-top">
+						<div class="weather-now-left">
+							<div id="weather-icon-wrap" class="weather-glyph" aria-hidden="true"></div>
+							<div>
+								<div id="weather-label" class="weather-cond">観測データ取得中...</div>
+								<div id="weather-sub-metrics" class="weather-metrics-mini">
+									体感 --°C · 風速 -- km/h
+								</div>
+							</div>
+						</div>
+						<div class="weather-now-right">
+							<div class="weather-temp-big"><span id="weather-temp">--.-</span>°C</div>
+							<div class="weather-metrics-mini">湿度 <span id="weather-hum">--</span>%</div>
+						</div>
 					</div>
-				</div>
 
-				<div class="accordion-divider"></div>
-				<button
-					id="toggle-weather-btn"
-					class="accordion-trigger"
-					type="button"
-					aria-expanded="false"
-				>
-					<span>今後の天気</span>
-					<span class="chevron">v</span>
-				</button>
+					<div class="weather-spark-wrap">
+						<div id="weather-sparkline" aria-hidden="true"></div>
+						<div id="weather-forecast-list" class="forecast-mini-grid"></div>
+					</div>
 
-				<div id="weather-drawer" class="accordion-body hidden">
-					<div id="weather-sub-metrics" class="weather-sub-metrics"></div>
-					<div id="weather-forecast-list" class="forecast-strip"></div>
-					<div class="city-quick-row">
-						<span class="mini-label">地域切替:</span>
-						<div id="preset-city-chips" class="mini-chips"></div>
-						<button id="open-city-modal-btn" class="mini-chip-btn accent" type="button">
-							+ 都市検索
+					<div id="city-drawer" class="city-drawer hidden">
+						<div id="preset-city-chips" style="display: flex; flex-wrap: wrap; gap: 0.35rem"></div>
+						<button id="open-city-search-btn" class="city-chip" type="button">
+							+ 他都市を検索
 						</button>
 					</div>
 				</div>
 			</section>
 
-			<!-- 3. Schedule / ToDo HUD Accordion Box -->
-			<section class="tactical-box status-box" aria-label="予定とToDo">
-				<span class="top-split-bar amber-split" aria-hidden="true"></span>
-				<div class="status-main-row">
-					<div class="status-left min-w-0">
-						<span class="dark-tag amber-tag">予定</span>
-						<span class="cyan-diamond" aria-hidden="true"></span>
-						<span id="schedule-headline" class="status-primary-text truncate">読み込み中...</span>
+			<!-- Editorial Workspace Section Tabs -->
+			<nav class="desk-tabs" aria-label="書斎セクション切替">
+				<button class="desk-tab active" data-tab="overview" type="button">
+					<span class="tab-num">01</span>書斎一覧
+				</button>
+				<button class="desk-tab" data-tab="manuscript" type="button">
+					<span class="tab-num">02</span>原稿室
+					<span id="badge-memo-count" class="tab-count">0</span>
+				</button>
+				<button class="desk-tab" data-tab="schedule" type="button">
+					<span class="tab-num">03</span>暦と予定
+					<span id="badge-cal-count" class="tab-count">0</span>
+				</button>
+				<button class="desk-tab" data-tab="reader" type="button">
+					<span class="tab-num">04</span>購読紙
+					<span id="badge-rss-count" class="tab-count">0</span>
+				</button>
+				<button class="desk-tab" data-tab="toolbox" type="button">
+					<span class="tab-num">05</span>道具箱
+					<span id="badge-links-count" class="tab-count">0</span>
+				</button>
+			</nav>
+
+			<!-- ================= VIEW 01: OVERVIEW DESK (書斎一覧) ================= -->
+			<main id="view-overview" class="desk-view">
+				<div class="overview-grid">
+					<!-- Left Column: Daily Chronicle + Hanko Habit Matrix + Pinned Manuscript -->
+					<div class="col-stack">
+						<!-- 1. One-Line Daily Chronicle (一行日乗) -->
+						<section class="sheet-card" aria-label="今日の一行日乗">
+							<div class="card-kicker">
+								<span class="kicker-title">今日の一行日乗</span>
+								<span class="kicker-en">DAILY CHRONICLE</span>
+							</div>
+							<form id="chronicle-form" class="chronicle-form">
+								<div class="mood-seals" role="radiogroup" aria-label="今日の心象印">
+									<span class="mood-lbl">心象印:</span>
+									<button class="mood-btn active" data-mood="凪" type="button">
+										<strong>凪</strong> 穏やか
+									</button>
+									<button class="mood-btn" data-mood="晴" type="button">
+										<strong>晴</strong> 快調
+									</button>
+									<button class="mood-btn" data-mood="焔" type="button">
+										<strong>焔</strong> 没頭
+									</button>
+									<button class="mood-btn" data-mood="霧" type="button">
+										<strong>霧</strong> 思索
+									</button>
+									<button class="mood-btn" data-mood="雨" type="button">
+										<strong>雨</strong> 静養
+									</button>
+								</div>
+								<div class="chronicle-input-row">
+									<input
+										id="chronicle-line-input"
+										class="ink-input"
+										type="text"
+										maxlength="240"
+										placeholder="今日の気づき、目標、残しておきたい一言..."
+									/>
+									<button class="ink-btn ink-btn-primary" type="submit">記帳</button>
+								</div>
+							</form>
+							<div id="chronicle-history" class="chronicle-history"></div>
+						</section>
+
+						<!-- 2. 7-Day Hanko Habit Stamp Ledger (日課朱印帳) -->
+						<section class="sheet-card" aria-label="日課朱印帳">
+							<div class="card-kicker">
+								<span class="kicker-title">日課朱印帳</span>
+								<span class="kicker-en">7-DAY HANKO LEDGER</span>
+							</div>
+							<div class="habit-ledger-wrap">
+								<table class="habit-table">
+									<thead id="habit-thead"></thead>
+									<tbody id="habit-tbody"></tbody>
+								</table>
+							</div>
+							<form id="habit-add-form" class="habit-add-form">
+								<input
+									id="habit-stamp-input"
+									class="ink-input"
+									type="text"
+									maxlength="2"
+									placeholder="印"
+									style="width: 54px; text-align: center"
+									aria-label="朱印文字（1文字）"
+								/>
+								<input
+									id="habit-title-input"
+									class="ink-input"
+									type="text"
+									maxlength="40"
+									placeholder="新しい日課を追加（例: 英語音読、筋トレ）"
+									style="flex: 1; min-width: 170px"
+									required
+								/>
+								<button class="ink-btn" type="submit">+ 日課追加</button>
+							</form>
+						</section>
+
+						<!-- 3. Bookmark Shelf Quick Access -->
+						<section class="sheet-card" aria-label="蔵書・常用リンク棚">
+							<div class="card-kicker">
+								<span class="kicker-title">常用リンク棚</span>
+								<button
+									class="ink-btn"
+									data-jump-tab="toolbox"
+									type="button"
+									style="padding: 0.2rem 0.55rem; font-size: 0.74rem"
+								>
+									編集・追加 →
+								</button>
+							</div>
+							<div id="overview-links-grid" class="shelf-grid"></div>
+						</section>
 					</div>
-					<span id="schedule-count-box" class="count-frame">0件</span>
+
+					<!-- Right Column: Focus & Soundscape Studio + Today's Agenda -->
+					<div class="col-stack">
+						<!-- 4. Focus Chronometer & Web Audio Ambient Soundscape -->
+						<section class="sheet-card" aria-label="集中時計と環境音">
+							<div class="card-kicker">
+								<span class="kicker-title">集中時計と環境音</span>
+								<span class="kicker-en">CHRONOMETER &amp; SOUNDSCAPE</span>
+							</div>
+
+							<div class="focus-studio">
+								<div class="timer-ring-box">
+									<svg class="timer-ring-svg" viewBox="0 0 120 120">
+										<circle class="timer-ring-bg" cx="60" cy="60" r="52" />
+										<circle
+											id="timer-ring-fg"
+											class="timer-ring-fg"
+											cx="60"
+											cy="60"
+											r="52"
+											stroke-dasharray="326.73"
+											stroke-dashoffset="0"
+										/>
+									</svg>
+									<div class="timer-ring-center">
+										<div id="timer-digits" class="timer-digits">25:00</div>
+										<div id="timer-mode-lbl" class="timer-mode-lbl">集中 25分</div>
+									</div>
+								</div>
+
+								<div class="focus-controls-col">
+									<div class="preset-pills">
+										<button
+											class="preset-pill active"
+											data-minutes="25"
+											data-label="集中 25分"
+											type="button"
+										>
+											集中 25分
+										</button>
+										<button
+											class="preset-pill"
+											data-minutes="10"
+											data-label="短集中 10分"
+											type="button"
+										>
+											短集中 10分
+										</button>
+										<button
+											class="preset-pill"
+											data-minutes="5"
+											data-label="小休止 5分"
+											type="button"
+										>
+											小休止 5分
+										</button>
+										<button
+											class="preset-pill"
+											data-minutes="15"
+											data-label="深呼吸 15分"
+											type="button"
+										>
+											深呼吸 15分
+										</button>
+									</div>
+									<div style="display: flex; gap: 0.45rem">
+										<button
+											id="timer-start-btn"
+											class="ink-btn ink-btn-primary"
+											type="button"
+											style="flex: 1"
+										>
+											開始
+										</button>
+										<button id="timer-reset-btn" class="ink-btn" type="button">リセット</button>
+									</div>
+								</div>
+							</div>
+
+							<div class="soundscape-bar">
+								<div class="soundscape-head">
+									<span>環境音シンセサイザー（ブラウザ内リアルタイム生成）</span>
+									<input
+										id="sound-vol-slider"
+										class="vol-slider"
+										type="range"
+										min="0"
+										max="100"
+										value="45"
+										aria-label="環境音の音量"
+									/>
+								</div>
+								<div class="sound-channels">
+									<button class="sound-btn" data-sound="rain" type="button">
+										<span class="sound-name">軒先の雨</span>
+										<span class="sound-desc">柔らかな雨音</span>
+									</button>
+									<button class="sound-btn" data-sound="hearth" type="button">
+										<span class="sound-name">暖炉の薪</span>
+										<span class="sound-desc">爆ぜる焚き火</span>
+									</button>
+									<button class="sound-btn" data-sound="study" type="button">
+										<span class="sound-name">深夜の書斎</span>
+										<span class="sound-desc">静かな低音ノイズ</span>
+									</button>
+								</div>
+							</div>
+						</section>
+
+						<!-- 5. Today's Agenda / Quick Tasks -->
+						<section class="sheet-card" aria-label="直近の予定と備忘">
+							<div class="card-kicker">
+								<span class="kicker-title">直近の予定・タスク</span>
+								<span id="schedule-count-box" class="kicker-en">0 OPEN</span>
+							</div>
+							<form id="quick-todo-form" class="inline-form">
+								<input
+									id="quick-todo-title"
+									class="ink-input grow"
+									type="text"
+									placeholder="予定やタスクを素早く記す..."
+									maxlength="200"
+									required
+								/>
+								<input id="quick-todo-date" class="ink-input" type="date" aria-label="期日" />
+								<button class="ink-btn ink-btn-primary" type="submit">追加</button>
+							</form>
+							<ul id="inline-todo-list" class="todo-list"></ul>
+						</section>
+					</div>
 				</div>
-
-				<div class="accordion-divider"></div>
-				<button
-					id="toggle-schedule-btn"
-					class="accordion-trigger"
-					type="button"
-					aria-expanded="false"
-				>
-					<span>今後の予定を確認</span>
-					<span class="chevron">v</span>
-				</button>
-
-				<div id="schedule-drawer" class="accordion-body hidden">
-					<form id="quick-todo-form" class="inline-add-form">
-						<input
-							id="quick-todo-title"
-							type="text"
-							placeholder="予定・タスクを入力..."
-							maxlength="200"
-							required
-						/>
-						<input id="quick-todo-date" type="date" aria-label="日付" />
-						<button class="tac-btn tac-btn-primary" type="submit">追加</button>
-					</form>
-					<ul id="inline-todo-list" class="tac-todo-list"></ul>
-				</div>
-			</section>
-
-			<!-- 4. Tactical Pixel App Cards Grid (2 Columns) -->
-			<main class="app-grid" aria-label="ポータル機能一覧">
-				<!-- APP // 01: Cloud Memo -->
-				<button class="app-card accent-cyan" data-open-module="memo" type="button">
-					<div class="app-card-top">
-						<span class="app-code">- APP // 01</span>
-						<span id="badge-memo-count" class="app-live-chip">0 NOTES</span>
-					</div>
-					<div class="app-mid-row">
-						<div class="diamond-badge" aria-hidden="true">
-							<div class="diamond-inner">
-								<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
-									<path
-										fill="currentColor"
-										d="M3 2h8v1H3zM11 3h1v1h-1zM12 4h1v10h-1zM3 14h9v1H3zM2 3h1v11H2zM10 3h1v3h2v1h-3zM5 7h6v1H5zM5 9h6v1H5zM5 11h4v1H5z"
-									/>
-								</svg>
-							</div>
-						</div>
-						<span class="app-slashes" aria-hidden="true">////</span>
-					</div>
-					<div class="app-card-bottom">
-						<div>
-							<div class="app-title-jp">クラウドメモ</div>
-							<div class="app-title-en">CLOUD MEMO</div>
-						</div>
-						<span class="app-arrow" aria-hidden="true">&gt;</span>
-					</div>
-				</button>
-
-				<!-- APP // 02: Calendar & Schedule -->
-				<button class="app-card accent-amber" data-open-module="calendar" type="button">
-					<div class="app-card-top">
-						<span class="app-code">- APP // 02</span>
-						<span id="badge-cal-count" class="app-live-chip">0 PLANS</span>
-					</div>
-					<div class="app-mid-row">
-						<div class="diamond-badge" aria-hidden="true">
-							<div class="diamond-inner">
-								<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
-									<path
-										fill="currentColor"
-										d="M5 1h1v3H5zM10 1h1v3h-1zM2 3h12v1H2zM2 4h1v10H2zM13 4h1v10h-1zM2 14h12v1H2zM3 6h10v1H3zM5 8h2v2H5zM9 8h2v2H9zM5 11h2v2H5z"
-									/>
-								</svg>
-							</div>
-						</div>
-						<span class="app-slashes" aria-hidden="true">////</span>
-					</div>
-					<div class="app-card-bottom">
-						<div>
-							<div class="app-title-jp">カレンダー</div>
-							<div class="app-title-en">CALENDAR &amp; PLAN</div>
-						</div>
-						<span class="app-arrow" aria-hidden="true">&gt;</span>
-					</div>
-				</button>
-
-				<!-- APP // 03: News & RSS -->
-				<button class="app-card accent-emerald" data-open-module="rss" type="button">
-					<div class="app-card-top">
-						<span class="app-code">- APP // 03</span>
-						<span id="badge-rss-count" class="app-live-chip">4 FEEDS</span>
-					</div>
-					<div class="app-mid-row">
-						<div class="diamond-badge" aria-hidden="true">
-							<div class="diamond-inner">
-								<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
-									<path
-										fill="currentColor"
-										d="M3 11h2v2H3zM3 7h3v1H3zM6 8h2v1H6zM8 9h1v4H8zM3 3h5v1H3zM8 4h2v1H8zM10 5h1v2h-1zM11 7h1v2h-1zM12 9h1v4h-1z"
-									/>
-								</svg>
-							</div>
-						</div>
-						<span class="app-slashes" aria-hidden="true">////</span>
-					</div>
-					<div class="app-card-bottom">
-						<div>
-							<div class="app-title-jp">ニュース・RSS</div>
-							<div class="app-title-en">NEWS &amp; RSS</div>
-						</div>
-						<span class="app-arrow" aria-hidden="true">&gt;</span>
-					</div>
-				</button>
-
-				<!-- APP // 04: Quick Links -->
-				<button class="app-card accent-sky" data-open-module="links" type="button">
-					<div class="app-card-top">
-						<span class="app-code">- APP // 04</span>
-						<span id="badge-links-count" class="app-live-chip">5 LINKS</span>
-					</div>
-					<div class="app-mid-row">
-						<div class="diamond-badge" aria-hidden="true">
-							<div class="diamond-inner">
-								<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
-									<path
-										fill="currentColor"
-										d="M5 2h6v1H5zM3 3h2v1H3zM11 3h2v1h-2zM2 5h1v6H2zM13 5h1v6h-1zM3 12h2v1H3zM11 12h2v1h-2zM5 13h6v1H5zM3 7h10v2H3zM7 3h2v10H7z"
-									/>
-								</svg>
-							</div>
-						</div>
-						<span class="app-slashes" aria-hidden="true">////</span>
-					</div>
-					<div class="app-card-bottom">
-						<div>
-							<div class="app-title-jp">ブックマーク</div>
-							<div class="app-title-en">QUICK LINKS</div>
-						</div>
-						<span class="app-arrow" aria-hidden="true">&gt;</span>
-					</div>
-				</button>
-
-				<!-- APP // 05: Scientific Calculator -->
-				<button class="app-card accent-violet" data-open-module="calc" type="button">
-					<div class="app-card-top">
-						<span class="app-code">- APP // 05</span>
-						<span class="app-live-chip">READY</span>
-					</div>
-					<div class="app-mid-row">
-						<div class="diamond-badge" aria-hidden="true">
-							<div class="diamond-inner">
-								<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
-									<path
-										fill="currentColor"
-										d="M3 1h10v1H3zM2 2h1v12H2zM13 2h1v12h-1zM3 14h10v1H3zM4 3h8v3H4zM4 8h2v2H4zM7 8h2v2H7zM10 8h2v2h-2zM4 11h2v2H4zM7 11h2v2H7zM10 11h2v2h-2z"
-									/>
-								</svg>
-							</div>
-						</div>
-						<span class="app-slashes" aria-hidden="true">////</span>
-					</div>
-					<div class="app-card-bottom">
-						<div>
-							<div class="app-title-jp">関数電卓</div>
-							<div class="app-title-en">SCIENTIFIC CALC</div>
-						</div>
-						<span class="app-arrow" aria-hidden="true">&gt;</span>
-					</div>
-				</button>
-
-				<!-- APP // 06: System & Settings -->
-				<button class="app-card accent-rose" data-open-module="settings" type="button">
-					<div class="app-card-top">
-						<span class="app-code">- APP // 06</span>
-						<span class="app-live-chip">CONFIG</span>
-					</div>
-					<div class="app-mid-row">
-						<div class="diamond-badge" aria-hidden="true">
-							<div class="diamond-inner">
-								<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
-									<path
-										fill="currentColor"
-										d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 4h6v1H5zM5 11h6v1H5zM4 5h1v6H4zM11 5h1v6h-1zM6 6h4v4H6z"
-									/>
-								</svg>
-							</div>
-						</div>
-						<span class="app-slashes" aria-hidden="true">////</span>
-					</div>
-					<div class="app-card-bottom">
-						<div>
-							<div class="app-title-jp">システム設定</div>
-							<div class="app-title-en">SYSTEM &amp; PIN</div>
-						</div>
-						<span class="app-arrow" aria-hidden="true">&gt;</span>
-					</div>
-				</button>
 			</main>
 
-			<!-- Subtle Footer Telemetry -->
-			<footer class="portal-footer">
-				<span>CLOUDFLARE WORKERS // SQLITE EDGE</span>
-				<span>VER 4.0 // DARK.HUD</span>
+			<!-- ================= VIEW 02: MANUSCRIPT STUDIO (原稿室) ================= -->
+			<section id="view-manuscript" class="desk-view hidden" aria-label="原稿室">
+				<div class="sheet-card">
+					<div class="manuscript-layout">
+						<aside class="memo-sidebar">
+							<div style="display: flex; gap: 0.4rem">
+								<input
+									id="note-search-input"
+									class="ink-input"
+									type="search"
+									placeholder="原稿を検索..."
+									style="flex: 1; min-width: 0"
+								/>
+								<button id="new-note-btn" class="ink-btn ink-btn-primary" type="button">
+									+ 新規
+								</button>
+							</div>
+							<ul id="notes-list" class="memo-list"></ul>
+						</aside>
+
+						<div class="memo-editor-pane">
+							<div class="memo-toolbar">
+								<input
+									id="note-title-input"
+									class="ink-input memo-title-field"
+									type="text"
+									placeholder="原稿の題名"
+									maxlength="200"
+								/>
+								<button id="toggle-md-preview-btn" class="ink-btn" type="button">プレビュー</button>
+								<button id="pin-note-btn" class="ink-btn" type="button">留め置き</button>
+								<button
+									id="export-note-btn"
+									class="ink-btn"
+									type="button"
+									title="Markdownファイルとして保存"
+								>
+									書き出し
+								</button>
+								<button id="save-note-btn" class="ink-btn ink-btn-primary" type="button">
+									保存
+								</button>
+								<button id="delete-note-btn" class="ink-btn ink-btn-danger" type="button">
+									削除
+								</button>
+							</div>
+
+							<textarea
+								id="note-content-input"
+								class="ink-textarea manuscript-textarea"
+								placeholder="ここに文章やMarkdownを綴る（自動クラウド保存・Ctrl+S対応）..."
+							></textarea>
+							<div id="note-md-preview" class="markdown-preview hidden"></div>
+
+							<div class="memo-statusbar">
+								<div>
+									<span id="note-save-badge">SYNCED</span> · <span id="note-updated-label">--</span>
+								</div>
+								<div class="genko-metrics">
+									<span id="note-char-count">0 字</span>
+									<span id="note-genko-count">原稿用紙 0.0 枚</span>
+									<span id="note-read-time">読了 約1分</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- ================= VIEW 03: CALENDAR & SCHEDULE (暦と予定) ================= -->
+			<section id="view-schedule" class="desk-view hidden" aria-label="暦と予定">
+				<div class="schedule-layout">
+					<div class="sheet-card">
+						<div class="cal-header">
+							<button id="cal-prev-btn" class="ink-btn" type="button">← 前月</button>
+							<strong id="cal-month-label" class="cal-month-title">----年 --月</strong>
+							<button id="cal-next-btn" class="ink-btn" type="button">翌月 →</button>
+						</div>
+						<div class="cal-weekdays">
+							<span>日</span><span>月</span><span>火</span><span>水</span><span>木</span
+							><span>金</span><span>土</span>
+						</div>
+						<div id="cal-days-grid" class="cal-grid"></div>
+					</div>
+
+					<div class="sheet-card">
+						<div class="card-kicker">
+							<span id="cal-selected-label" class="kicker-title">選択日の予定</span>
+							<button
+								id="clear-done-todos-btn"
+								class="ink-btn"
+								type="button"
+								style="font-size: 0.74rem; padding: 0.2rem 0.55rem"
+							>
+								完了済みを整理
+							</button>
+						</div>
+						<form id="cal-add-todo-form" class="inline-form">
+							<input
+								id="cal-todo-title"
+								class="ink-input grow"
+								type="text"
+								placeholder="この日の予定を追加..."
+								required
+							/>
+							<select id="cal-todo-priority" class="ink-select" aria-label="優先度">
+								<option value="high">急務</option>
+								<option value="medium" selected>通常</option>
+								<option value="low">余白</option>
+							</select>
+							<button class="ink-btn ink-btn-primary" type="submit">登録</button>
+						</form>
+						<ul id="cal-todo-list" class="todo-list"></ul>
+					</div>
+				</div>
+			</section>
+
+			<!-- ================= VIEW 04: BROADSHEET RSS READER (購読紙) ================= -->
+			<section id="view-reader" class="desk-view hidden" aria-label="購読紙">
+				<div class="sheet-card">
+					<div class="rss-toolbar">
+						<div id="feed-tabs" class="cat-pills"></div>
+						<div style="display: flex; gap: 0.45rem; flex-wrap: wrap">
+							<input
+								id="feed-search-input"
+								class="ink-input"
+								type="search"
+								placeholder="記事見出しを検索..."
+							/>
+							<button id="refresh-feeds-btn" class="ink-btn" type="button">紙面更新</button>
+							<button id="toggle-feed-mgr-btn" class="ink-btn" type="button">購読元管理</button>
+						</div>
+					</div>
+
+					<div id="feed-mgr-box" class="conv-group hidden" style="margin-bottom: 1rem">
+						<form id="add-feed-form" class="inline-form">
+							<input
+								id="feed-title-input"
+								class="ink-input"
+								type="text"
+								placeholder="媒体名"
+								required
+							/>
+							<input
+								id="feed-cat-input"
+								class="ink-input"
+								type="text"
+								placeholder="分類"
+								value="テック"
+								style="width: 110px"
+							/>
+							<input
+								id="feed-url-input"
+								class="ink-input grow"
+								type="url"
+								placeholder="https://example.com/feed.xml"
+								required
+							/>
+							<button class="ink-btn ink-btn-primary" type="submit">購読追加</button>
+						</form>
+						<ul id="registered-feeds-list" class="manage-list"></ul>
+					</div>
+
+					<div id="rss-articles-list" class="broadsheet-grid">
+						<div class="empty-hint">購読紙タブを開くと最新記事を取り寄せます...</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- ================= VIEW 05: ATELIER TOOLBOX (道具箱) ================= -->
+			<section id="view-toolbox" class="desk-view hidden" aria-label="道具箱">
+				<div class="toolbox-grid">
+					<!-- Paper-Tape Scientific Calculator -->
+					<div class="sheet-card">
+						<div class="card-kicker">
+							<span class="kicker-title">記録紙付き関数電卓</span>
+							<span class="kicker-en">TAPE CALCULATOR</span>
+						</div>
+						<div id="calc-tape" class="calc-tape" title="履歴行をクリックすると式を再利用できます">
+							<div class="empty-hint" style="padding: 0">計算履歴がここに印字されます</div>
+						</div>
+						<div class="calc-display">
+							<div id="calc-expr" class="calc-expr"></div>
+							<div id="calc-result" class="calc-result">0</div>
+						</div>
+						<div class="calc-pad">
+							<button class="calc-key" data-calc="sin(" type="button">sin</button>
+							<button class="calc-key" data-calc="cos(" type="button">cos</button>
+							<button class="calc-key" data-calc="tan(" type="button">tan</button>
+							<button class="calc-key" data-calc="sqrt(" type="button">√</button>
+							<button class="calc-key" data-calc="AC" type="button" style="color: var(--danger)">
+								AC
+							</button>
+
+							<button class="calc-key" data-calc="log(" type="button">log</button>
+							<button class="calc-key" data-calc="ln(" type="button">ln</button>
+							<button class="calc-key" data-calc="(" type="button">(</button>
+							<button class="calc-key" data-calc=")" type="button">)</button>
+							<button class="calc-key" data-calc="DEL" type="button">⌫</button>
+
+							<button class="calc-key" data-calc="7" type="button">7</button>
+							<button class="calc-key" data-calc="8" type="button">8</button>
+							<button class="calc-key" data-calc="9" type="button">9</button>
+							<button class="calc-key" data-calc="/" type="button">÷</button>
+							<button class="calc-key" data-calc="^" type="button">xʸ</button>
+
+							<button class="calc-key" data-calc="4" type="button">4</button>
+							<button class="calc-key" data-calc="5" type="button">5</button>
+							<button class="calc-key" data-calc="6" type="button">6</button>
+							<button class="calc-key" data-calc="*" type="button">×</button>
+							<button class="calc-key" data-calc="pi" type="button">π</button>
+
+							<button class="calc-key" data-calc="1" type="button">1</button>
+							<button class="calc-key" data-calc="2" type="button">2</button>
+							<button class="calc-key" data-calc="3" type="button">3</button>
+							<button class="calc-key" data-calc="-" type="button">−</button>
+							<button class="calc-key eq" data-calc="=" type="button" style="grid-row: span 2">
+								=
+							</button>
+
+							<button class="calc-key" data-calc="0" type="button" style="grid-column: span 2">
+								0
+							</button>
+							<button class="calc-key" data-calc="." type="button">.</button>
+							<button class="calc-key" data-calc="+" type="button">+</button>
+						</div>
+					</div>
+
+					<!-- Right Column: Quick Unit/Radix Converter & Bookmark Shelf Manager -->
+					<div class="col-stack">
+						<div class="sheet-card">
+							<div class="card-kicker">
+								<span class="kicker-title">尺度・進数換算器</span>
+								<span class="kicker-en">SCALE &amp; RADIX</span>
+							</div>
+							<div class="converter-stack">
+								<div class="conv-group">
+									<div class="conv-lbl">日本の尺貫・面積・長さクイック換算</div>
+									<div class="conv-row">
+										<input
+											id="conv-val-input"
+											class="ink-input"
+											type="number"
+											value="10"
+											step="any"
+											aria-label="換算元の数値"
+										/>
+										<select id="conv-unit-select" class="ink-select" aria-label="換算単位">
+											<option value="jo_m2">畳（江戸間） → m²</option>
+											<option value="tsubo_m2">坪 → m²</option>
+											<option value="shaku_cm">尺 → cm</option>
+											<option value="sun_mm">寸 → mm</option>
+											<option value="inch_cm">inch → cm</option>
+											<option value="px_rem">px → rem (16px基準)</option>
+										</select>
+										<div
+											id="conv-output"
+											class="ink-input"
+											style="
+												font-family: &quot;JetBrains Mono&quot;, monospace;
+												background: var(--sheet);
+											"
+										>
+											15.48 m²
+										</div>
+									</div>
+								</div>
+
+								<div class="conv-group">
+									<div class="conv-lbl">進数・文字コード検査（整数入力）</div>
+									<input
+										id="radix-input"
+										class="ink-input"
+										type="number"
+										value="2026"
+										style="width: 100%"
+										aria-label="10進数入力"
+									/>
+									<dl class="base-readout">
+										<dt>HEX (16進)</dt>
+										<dd id="radix-hex">0x7EA</dd>
+										<dt>BIN (2進)</dt>
+										<dd id="radix-bin">0b11111101010</dd>
+										<dt>OCT (8進)</dt>
+										<dd id="radix-oct">0o3752</dd>
+									</dl>
+								</div>
+							</div>
+						</div>
+
+						<div class="sheet-card">
+							<div class="card-kicker">
+								<span class="kicker-title">常用リンク棚の管理</span>
+								<span class="kicker-en">BOOKMARK SHELF</span>
+							</div>
+							<form id="add-link-form" class="inline-form" style="margin-bottom: 0.8rem">
+								<input
+									id="link-icon-input"
+									class="ink-input"
+									type="text"
+									value="栞"
+									maxlength="2"
+									style="width: 52px; text-align: center"
+									aria-label="印文字"
+								/>
+								<input
+									id="link-title-input"
+									class="ink-input"
+									type="text"
+									placeholder="名称"
+									style="width: 120px"
+									required
+								/>
+								<input
+									id="link-url-input"
+									class="ink-input grow"
+									type="url"
+									placeholder="https://..."
+									required
+								/>
+								<button class="ink-btn ink-btn-primary" type="submit">追加</button>
+							</form>
+							<div id="links-grid" class="shelf-grid"></div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<footer class="atelier-footer">
+				<span>書斎デスク — Cloudflare Workers &amp; Durable Objects SQLite</span>
+				<span id="footer-epigraph">日々是好日 · 静かな集中のための個人空間</span>
 			</footer>
 		</div>
 
-		<!-- ================= MODALS / MODULE PANELS ================= -->
-
-		<!-- MODULE 01: Cloud Memo -->
-		<div id="modal-memo" class="tac-modal hidden" role="dialog" aria-modal="true">
-			<div class="tac-modal-panel wide">
-				<div class="tac-modal-tag">MODULE // 01 - CLOUD MEMO</div>
-				<div class="tac-modal-header">
-					<h2>クラウドメモ帳 <span id="note-save-badge" class="save-pill">SYNCED</span></h2>
-					<button class="tac-close-btn" data-close-modal="modal-memo" type="button">
-						[X] 閉じる
-					</button>
+		<!-- Settings Modal -->
+		<div
+			id="modal-settings"
+			class="modal-backdrop hidden"
+			role="dialog"
+			aria-modal="true"
+			aria-label="書斎設定"
+		>
+			<div class="modal-sheet">
+				<div class="card-kicker">
+					<span class="kicker-title">書斎設定と鍵の管理</span>
+					<button id="close-settings-btn" class="ink-btn" type="button">閉じる</button>
 				</div>
 
-				<div class="memo-layout">
-					<aside class="memo-list-col">
-						<div class="memo-side-top">
-							<input id="note-search-input" type="search" placeholder="メモを検索..." />
-							<button id="new-note-btn" class="tac-btn tac-btn-primary" type="button">+新規</button>
-						</div>
-						<ul id="notes-list" class="memo-items"></ul>
-					</aside>
-					<div class="memo-editor-col">
-						<div class="memo-toolbar">
-							<input id="note-title-input" type="text" placeholder="タイトル" maxlength="200" />
-							<button id="pin-note-btn" class="tac-btn" type="button" title="ピン留め">PIN</button>
-							<button id="save-note-btn" class="tac-btn tac-btn-primary" type="button">保存</button>
-							<button id="delete-note-btn" class="tac-btn tac-btn-danger" type="button">
-								削除
-							</button>
-						</div>
-						<textarea
-							id="note-content-input"
-							placeholder="ここにメモを入力（自動クラウド保存・Ctrl+S対応）..."
-						></textarea>
-						<div class="memo-meta-bar">
-							<span id="note-updated-label">--</span>
-							<span id="note-char-count">0 文字</span>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-
-		<!-- MODULE 02: Calendar & Schedule -->
-		<div id="modal-calendar" class="tac-modal hidden" role="dialog" aria-modal="true">
-			<div class="tac-modal-panel">
-				<div class="tac-modal-tag">MODULE // 02 - CALENDAR &amp; PLAN</div>
-				<div class="tac-modal-header">
-					<h2>カレンダー・予定管理</h2>
-					<button class="tac-close-btn" data-close-modal="modal-calendar" type="button">
-						[X] 閉じる
-					</button>
-				</div>
-
-				<div class="cal-controls">
-					<button id="cal-prev-btn" class="tac-btn" type="button">&lt; 前月</button>
-					<strong id="cal-month-label" class="cal-month-title">----年 --月</strong>
-					<button id="cal-next-btn" class="tac-btn" type="button">翌月 &gt;</button>
-				</div>
-
-				<div class="cal-weekdays">
-					<span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span
-					><span>土</span>
-				</div>
-				<div id="cal-days-grid" class="cal-days-grid"></div>
-
-				<div class="cal-selected-box">
-					<div class="cal-selected-head">
-						<strong id="cal-selected-label">選択日の予定・タスク</strong>
-						<button id="clear-done-todos-btn" class="link-action" type="button">
-							完了済みを一括削除
-						</button>
-					</div>
-					<form id="cal-add-todo-form" class="inline-add-form">
-						<input id="cal-todo-title" type="text" placeholder="予定を追加..." required />
-						<select id="cal-todo-priority" aria-label="優先度">
-							<option value="high">高</option>
-							<option value="medium" selected>中</option>
-							<option value="low">低</option>
-						</select>
-						<button class="tac-btn tac-btn-primary" type="submit">登録</button>
-					</form>
-					<ul id="cal-todo-list" class="tac-todo-list"></ul>
-				</div>
-			</div>
-		</div>
-
-		<!-- MODULE 03: News & RSS Feed -->
-		<div id="modal-rss" class="tac-modal hidden" role="dialog" aria-modal="true">
-			<div class="tac-modal-panel wide">
-				<div class="tac-modal-tag">MODULE // 03 - NEWS &amp; RSS</div>
-				<div class="tac-modal-header">
-					<h2>ニュース・RSSフィード</h2>
-					<div class="header-btn-group">
-						<button id="refresh-feeds-btn" class="tac-btn" type="button">更新</button>
-						<button id="toggle-feed-mgr-btn" class="tac-btn" type="button">+ フィード管理</button>
-						<button class="tac-close-btn" data-close-modal="modal-rss" type="button">
-							[X] 閉じる
-						</button>
-					</div>
-				</div>
-
-				<div id="feed-mgr-box" class="sub-panel hidden">
-					<form id="add-feed-form" class="inline-add-form wrap">
-						<input id="feed-title-input" type="text" placeholder="サイト名" required />
-						<input id="feed-cat-input" type="text" placeholder="カテゴリ" value="テック" />
-						<input
-							id="feed-url-input"
-							type="url"
-							placeholder="https://example.com/feed.xml"
-							required
-						/>
-						<button class="tac-btn tac-btn-primary" type="submit">RSS追加</button>
-					</form>
-					<ul id="registered-feeds-list" class="compact-manage-list"></ul>
-				</div>
-
-				<div class="rss-filter-bar">
-					<div id="feed-tabs" class="tac-tabs"></div>
-					<input id="feed-search-input" type="search" placeholder="記事を検索..." />
-				</div>
-
-				<div id="rss-articles-list" class="rss-articles-list">
-					<div class="empty-hint">記事を取得中...</div>
-				</div>
-			</div>
-		</div>
-
-		<!-- MODULE 04: Quick Links -->
-		<div id="modal-links" class="tac-modal hidden" role="dialog" aria-modal="true">
-			<div class="tac-modal-panel">
-				<div class="tac-modal-tag">MODULE // 04 - QUICK LINKS</div>
-				<div class="tac-modal-header">
-					<h2>ブックマーク・リンク集</h2>
-					<button class="tac-close-btn" data-close-modal="modal-links" type="button">
-						[X] 閉じる
-					</button>
-				</div>
-
-				<form id="add-link-form" class="inline-add-form wrap">
+				<form id="portal-name-form" class="settings-group">
+					<h3>表題の設定</h3>
 					<input
-						id="link-icon-input"
+						id="input-portal-title"
+						class="ink-input"
 						type="text"
-						value="◆"
-						maxlength="4"
-						style="max-width: 58px"
-						aria-label="記号"
+						maxlength="30"
+						placeholder="書斎名（例: マイポータル / 静思庵）"
+						required
 					/>
-					<input id="link-title-input" type="text" placeholder="サイト名" required />
-					<input id="link-url-input" type="url" placeholder="https://..." required />
-					<button class="tac-btn tac-btn-primary" type="submit">追加</button>
+					<input
+						id="input-portal-sub"
+						class="ink-input"
+						type="text"
+						maxlength="50"
+						placeholder="欧文副題"
+						required
+					/>
+					<div>
+						<button class="ink-btn ink-btn-primary" type="submit">表題を保存</button>
+					</div>
 				</form>
 
-				<div id="links-grid" class="links-grid"></div>
-			</div>
-		</div>
-
-		<!-- MODULE 05: Scientific Calculator -->
-		<div id="modal-calc" class="tac-modal hidden" role="dialog" aria-modal="true">
-			<div class="tac-modal-panel narrow">
-				<div class="tac-modal-tag">MODULE // 05 - SCIENTIFIC CALC</div>
-				<div class="tac-modal-header">
-					<h2>関数電卓</h2>
-					<button class="tac-close-btn" data-close-modal="modal-calc" type="button">
-						[X] 閉じる
-					</button>
-				</div>
-
-				<div class="calc-screen">
-					<div id="calc-expr" class="calc-expr"></div>
-					<div id="calc-result" class="calc-result">0</div>
-				</div>
-
-				<div class="calc-pad">
-					<button class="calc-key fn" data-calc="sin(" type="button">sin</button>
-					<button class="calc-key fn" data-calc="cos(" type="button">cos</button>
-					<button class="calc-key fn" data-calc="tan(" type="button">tan</button>
-					<button class="calc-key fn" data-calc="sqrt(" type="button">sqrt</button>
-					<button class="calc-key danger" data-calc="AC" type="button">AC</button>
-
-					<button class="calc-key fn" data-calc="log(" type="button">log</button>
-					<button class="calc-key fn" data-calc="ln(" type="button">ln</button>
-					<button class="calc-key fn" data-calc="(" type="button">(</button>
-					<button class="calc-key fn" data-calc=")" type="button">)</button>
-					<button class="calc-key fn" data-calc="DEL" type="button">BS</button>
-
-					<button class="calc-key" data-calc="7" type="button">7</button>
-					<button class="calc-key" data-calc="8" type="button">8</button>
-					<button class="calc-key" data-calc="9" type="button">9</button>
-					<button class="calc-key op" data-calc="/" type="button">/</button>
-					<button class="calc-key fn" data-calc="^" type="button">^</button>
-
-					<button class="calc-key" data-calc="4" type="button">4</button>
-					<button class="calc-key" data-calc="5" type="button">5</button>
-					<button class="calc-key" data-calc="6" type="button">6</button>
-					<button class="calc-key op" data-calc="*" type="button">*</button>
-					<button class="calc-key fn" data-calc="pi" type="button">PI</button>
-
-					<button class="calc-key" data-calc="1" type="button">1</button>
-					<button class="calc-key" data-calc="2" type="button">2</button>
-					<button class="calc-key" data-calc="3" type="button">3</button>
-					<button class="calc-key op" data-calc="-" type="button">-</button>
-					<button class="calc-key eq" data-calc="=" type="button" style="grid-row: span 2">
-						=
-					</button>
-
-					<button class="calc-key" data-calc="0" type="button" style="grid-column: span 2">
-						0
-					</button>
-					<button class="calc-key" data-calc="." type="button">.</button>
-					<button class="calc-key op" data-calc="+" type="button">+</button>
-				</div>
-			</div>
-		</div>
-
-		<!-- MODULE 06: System Settings & City Search -->
-		<div id="modal-settings" class="tac-modal hidden" role="dialog" aria-modal="true">
-			<div class="tac-modal-panel">
-				<div class="tac-modal-tag">MODULE // 06 - SYSTEM &amp; SECURITY</div>
-				<div class="tac-modal-header">
-					<h2>ポータル設定・セキュリティ</h2>
-					<button class="tac-close-btn" data-close-modal="modal-settings" type="button">
-						[X] 閉じる
-					</button>
-				</div>
-
-				<form id="portal-name-form" class="settings-block">
-					<h3>◆ ポータルタイトル設定</h3>
-					<label class="field-lbl" for="input-portal-title"
-						>メインタイトル（例: マイポータル / デスクポータル）</label
-					>
-					<input id="input-portal-title" type="text" maxlength="30" required />
-					<label class="field-lbl" for="input-portal-sub">上部サブタイトル（英字）</label>
-					<input id="input-portal-sub" type="text" maxlength="50" required />
-					<button class="tac-btn tac-btn-primary" type="submit">タイトルを保存</button>
-				</form>
-
-				<div class="settings-block">
-					<h3>◆ 天気地域検索</h3>
-					<form id="city-search-form" class="inline-add-form">
+				<div class="settings-group">
+					<h3>気象観測都市の検索</h3>
+					<form id="city-search-form" class="inline-form">
 						<input
 							id="city-search-input"
+							class="ink-input grow"
 							type="text"
-							placeholder="市区町村・都市名（例: 横浜市, 京都, 大阪）"
+							placeholder="市区町村・都市名（例: 京都、鎌倉、松本）"
 						/>
-						<button class="tac-btn tac-btn-primary" type="submit">検索</button>
+						<button class="ink-btn ink-btn-primary" type="submit">検索</button>
 					</form>
-					<ul id="city-search-results" class="compact-manage-list"></ul>
+					<ul id="city-search-results" class="manage-list"></ul>
 				</div>
 
-				<form id="pin-change-form" class="settings-block">
-					<h3>◆ ログインPIN変更</h3>
-					<div class="inline-add-form wrap">
+				<form id="pin-change-form" class="settings-group">
+					<h3>解錠暗証番号（PIN）の変更</h3>
+					<div class="inline-form">
 						<input
 							id="current-pin-input"
+							class="ink-input grow"
 							type="password"
 							inputmode="numeric"
-							placeholder="現在のPIN (初期: 1111)"
+							placeholder="現在のPIN"
 							required
 						/>
 						<input
 							id="new-pin-input"
+							class="ink-input grow"
 							type="password"
 							inputmode="numeric"
-							placeholder="新しい4桁PIN"
+							placeholder="新しいPIN（4桁以上）"
 							minlength="4"
 							required
 						/>
-						<button class="tac-btn tac-btn-primary" type="submit">PIN変更</button>
+						<button class="ink-btn ink-btn-primary" type="submit">変更</button>
 					</div>
 				</form>
 
-				<div class="settings-block row-between">
-					<button id="logout-btn" class="tac-btn tac-btn-danger" type="button">
-						ロック画面に戻る（ログアウト）
+				<div
+					class="settings-group"
+					style="flex-direction: row; justify-content: space-between; align-items: center"
+				>
+					<button id="logout-btn" class="ink-btn ink-btn-danger" type="button">
+						書斎を施錠する
 					</button>
-					<button id="revoke-all-btn" class="link-action" type="button">
-						全端末セッション解除
+					<button id="revoke-all-btn" class="ink-btn" type="button">
+						全端末のセッションを解除
 					</button>
 				</div>
 			</div>
 		</div>
 
-		<div id="toast" class="tac-toast hidden" role="status" aria-live="polite"></div>
+		<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
 		<script type="module" src="/app.js"></script>
 	</body>

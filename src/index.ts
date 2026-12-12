@@ -275,6 +275,7 @@ async function handleProtectedApiRoutes(request: Request, url: URL): Promise<Res
 			cityName?: string;
 			latitude?: number;
 			longitude?: number;
+			theme?: "washi" | "sumi";
 		};
 		const settings = await store.updateSettings(body);
 		return jsonResponse({ ok: true, settings });
@@ -442,6 +443,59 @@ async function handleProtectedApiRoutes(request: Request, url: URL): Promise<Res
 	if (linkMatch && method === "DELETE") {
 		await store.deleteQuickLink(Number(linkMatch[1]));
 		return jsonResponse({ ok: true });
+	}
+
+	if (pathname === "/api/habits" && method === "POST") {
+		const body = (await request.json().catch(() => ({}))) as {
+			title?: string;
+			stamp?: string;
+		};
+		if (!body.title?.trim()) {
+			return jsonResponse({ error: "日課名を入力してください。" }, 400);
+		}
+		const habit = await store.addHabit({ title: body.title, stamp: body.stamp });
+		return jsonResponse({ ok: true, habit }, 201);
+	}
+
+	const habitToggleMatch = /^\/api\/habits\/(\d+)\/toggle$/.exec(pathname);
+	if (habitToggleMatch && method === "POST") {
+		const body = (await request.json().catch(() => ({}))) as { date?: string };
+		if (!body.date) {
+			return jsonResponse({ error: "日付を指定してください。" }, 400);
+		}
+		try {
+			const res = await store.toggleHabitDate(Number(habitToggleMatch[1]), body.date);
+			return jsonResponse({ ok: true, ...res });
+		} catch (err) {
+			return jsonResponse({ error: err instanceof Error ? err.message : "更新失敗" }, 400);
+		}
+	}
+
+	const habitDeleteMatch = /^\/api\/habits\/(\d+)$/.exec(pathname);
+	if (habitDeleteMatch && method === "DELETE") {
+		await store.deleteHabit(Number(habitDeleteMatch[1]));
+		return jsonResponse({ ok: true });
+	}
+
+	if (pathname === "/api/daily-log" && method === "PUT") {
+		const body = (await request.json().catch(() => ({}))) as {
+			date?: string;
+			mood?: string;
+			line?: string;
+		};
+		if (!body.date) {
+			return jsonResponse({ error: "日付を指定してください。" }, 400);
+		}
+		try {
+			const entry = await store.upsertDailyLog({
+				date: body.date,
+				mood: body.mood,
+				line: body.line,
+			});
+			return jsonResponse({ ok: true, entry });
+		} catch (err) {
+			return jsonResponse({ error: err instanceof Error ? err.message : "保存失敗" }, 400);
+		}
 	}
 
 	return jsonResponse({ error: "Not found" }, 404);
